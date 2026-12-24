@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juegos gratis hoy</title>
+<style>
+:root{color-scheme:dark}
+body{font:15px/1.5 "JetBrainsMono Nerd Font","JetBrains Mono",ui-monospace,monospace;background:#1a1b26;color:#c0caf5;max-width:72rem;margin:auto;padding:1rem}
+header{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between;border:1px solid #7aa2f7;padding:.5rem 1rem}
+h1{font-size:1.1rem;margin:0;color:#9ece6a}
+h2{font-size:1rem;margin:.75rem 0 0}
+select{font:inherit;background:#24283b;color:inherit;border:1px solid #565f89;border-radius:0}
+#status,footer,li p{color:#a9b1d6;margin:.25rem 0}
+a{color:#7aa2f7}
+ul{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));padding:0;list-style:none}
+li{display:flex;flex-direction:column;background:#24283b;border:1px solid #414868;padding:.75rem}
+li:hover,li:focus-within{border-color:#7aa2f7}
+li img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#16161e}
+li img:not([src]){visibility:hidden}
+li a{margin-top:auto;padding-top:.5rem}
+</style>
+<header>
+<h1>Juegos gratis hoy</h1>
+<label>Tienda <select id="store"><option value="">Todas</option><option>Steam</option><option>Epic Games Store</option><option>GOG</option><option>PlayStation</option><option>Xbox</option><option>Switch</option></select></label>
+<p id="status" role="status">Cargando…</p>
+</header>
+<ul id="list"></ul>
+<p>Con suscripción:
+<a href="https://www.playstation.com/es-es/ps-plus/">PS Plus</a> ·
+<a href="https://www.xbox.com/es-ES/xbox-game-pass">Game Pass</a> ·
+<a href="https://www.nintendo.com/es-es/">Nintendo Switch Online</a></p>
+<footer>Datos de <a href="https://www.gamerpower.com">GamerPower.com</a>. Comprueba la oferta y su disponibilidad en la tienda.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+const safe = url => { try { const u = new URL(url); return u.protocol === 'https:' && u.hostname === 'www.gamerpower.com'; } catch { return false; } };
+// Sin zona horaria en origen: se da un día de margen antes de ocultar
+const end = g => Date.parse(g.end_date.replace(' ', 'T') + 'Z');
+
+fetch('games.json', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw Error(r.status); return r.json(); })
+  .then(({ updated, games }) => {
+    const live = games.filter(g => safe(g.url) && !(Date.now() > end(g) + 864e5));
+    const render = () => {
+      const shown = live.filter(g => g.platforms.toLowerCase().includes($('store').value.toLowerCase()));
+      $('list').replaceChildren(...shown.map(g => {
+        const li = el('li', ''), a = el('a', 'Conseguir'), h = el('h2', g.title), img = Object.assign(el('img', ''), { alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' });
+        if (safe(g.image)) img.src = g.image;
+        h.lang = 'en';
+        a.href = g.url;
+        li.append(img, h, el('p', g.platforms), el('p', isNaN(end(g)) ? 'Sin fecha de fin' : 'Hasta el ' + g.end_date.slice(0, 10).split('-').reverse().join('/')), a);
+        return li;
+      }));
+      const old = Date.now() - Date.parse(updated) > 864e5;
+      $('status').textContent = (old ? '⚠️ Datos antiguos. ' : '') + 'Actualizado el ' + new Date(updated).toLocaleString('es-ES') + (shown.length ? '' : '. No hay ofertas ahora.');
+    };
+    $('store').onchange = render;
+    render();
+  })
+  .catch(() => $('status').textContent = 'No se pudieron cargar las ofertas.');
+</script>
+</html>
