@@ -1,0 +1,35 @@
+name: update
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v7
+      - name: Descargar y filtrar ofertas
+        run: |
+          curl -fsS --retry 3 --max-time 30 -o raw.json 'https://www.gamerpower.com/api/giveaways?type=game'
+          mkdir _site
+          cp index.html _site/
+          jq -e '
+            if type != "array" then error("la respuesta no es una lista") else
+            {updated: (now | todate), games: [.[]
+              | select((.title | type) == "string" and (.platforms | type) == "string")
+              | select(.platforms | test("steam|epic games store|gog|playstation|xbox|switch"; "i"))
+              | {title, platforms, end_date: (.end_date | tostring), url: .open_giveaway_url}]}
+            end' raw.json > _site/games.json
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v5
