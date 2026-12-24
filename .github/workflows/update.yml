@@ -27,7 +27,8 @@ jobs:
             {updated: (now | todate), games: [.[]
               | select((.title | type) == "string" and (.platforms | type) == "string")
               | select(.platforms | test("steam|epic games store|gog|playstation|xbox|switch"; "i"))
-              | {title, platforms, end_date: (.end_date | tostring), url: .open_giveaway_url}]}
+              | select(.title | test("key giveaway"; "i") | not)
+              | {title, platforms, image, end_date: (.end_date | tostring), url: .open_giveaway_url}]}
             end' raw.json > _site/games.json
       - uses: actions/upload-pages-artifact@v5
         with:
