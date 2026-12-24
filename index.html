@@ -5,7 +5,7 @@
 <title>Juegos gratis hoy — Marc Alvero</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f4f0e8;--ink:#0f0f0e;--red:#d63a2f;--line:#d2cec7;--muted:#6b6862;--serif:"DM Serif Display",Georgia,serif;--mono:"DM Mono",ui-monospace,monospace}
+:root{color-scheme:light dark;--bg:light-dark(#f4f0e8,#0f0f0e);--ink:light-dark(#0f0f0e,#f4f0e8);--red:light-dark(#d63a2f,#ef6a5f);--line:light-dark(#d2cec7,#35332f);--muted:light-dark(#6b6862,#a39e97);--serif:"DM Serif Display",Georgia,serif;--mono:"DM Mono",ui-monospace,monospace}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Syne,system-ui,sans-serif;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:100vh}
 section{padding:1.75rem clamp(1.25rem,4vw,3.5rem)}
@@ -13,6 +13,8 @@ section{padding:1.75rem clamp(1.25rem,4vw,3.5rem)}
 #right{position:relative;overflow:hidden;isolation:isolate}
 #right::before{content:"free";position:absolute;z-index:-1;right:-.05em;top:0;font:clamp(10rem,24vw,22rem)/1 var(--serif);opacity:.045}
 a{color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+#theme{font:.75rem var(--mono);letter-spacing:.08em;background:none;color:var(--ink);border:1px solid var(--ink);border-radius:2px;padding:.3rem .7rem;cursor:pointer}
 .mono,#home,h1,#status,.filters button,.meta,footer{font-family:var(--mono);letter-spacing:.1em}
 #home{text-transform:uppercase;text-decoration:none;font-size:.85rem}
 h1{display:flex;align-items:center;gap:.75rem;margin:2.5rem 0 1rem;font-size:.75rem;font-weight:400;text-transform:uppercase;letter-spacing:.2em;color:var(--muted)}
@@ -36,8 +38,14 @@ img:not([src]){display:none}
 footer{font-size:.7rem;color:var(--muted);margin-top:2.5rem;letter-spacing:.03em}
 @media(max-width:52rem){body{grid-template-columns:minmax(0,1fr)}#left{border-right:0;border-bottom:1px solid var(--line)}.filters{margin-top:0}}
 </style>
+<script>
+try { const t = localStorage.getItem('juegos-tema'); if (t === 'light' || t === 'dark') document.documentElement.style.colorScheme = t; } catch {}
+</script>
 <section id="left">
+<div class="top">
 <a id="home" href="https://maarrcc.github.io/portafoli/">Marc Alvero</a>
+<button id="theme" type="button"></button>
+</div>
 <h1>Juegos gratis hoy</h1>
 <main id="lead" aria-live="polite"></main>
 </section>
@@ -63,6 +71,18 @@ const name = g => g.title.replace(/\s*\((Epic Games|Steam|GOG)\)/i, '').replace(
 // Sin zona horaria en origen: se da un día de margen antes de ocultar
 const end = g => Date.parse(g.end_date.replace(' ', 'T') + 'Z');
 let store = '';
+
+const system = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => (document.documentElement.style.colorScheme || (system.matches ? 'dark' : 'light')) === 'dark';
+const label = () => $('theme').textContent = isDark() ? 'Claro' : 'Oscuro';
+$('theme').onclick = () => {
+  const theme = isDark() ? 'light' : 'dark';
+  document.documentElement.style.colorScheme = theme;
+  try { localStorage.setItem('juegos-tema', theme); } catch {}
+  label();
+};
+system.onchange = label;
+label();
 
 function headline(g) {
   if (isNaN(end(g))) return 'gratis';
