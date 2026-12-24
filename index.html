@@ -2,85 +2,97 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Juegos gratis hoy</title>
+<title>Juegos gratis hoy — Marc Alvero</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark}
-body{font:16px/1.45 system-ui,sans-serif;background:#101014;color:#fff;max-width:64rem;margin:auto;padding:1rem}
-header{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between}
-h1{font-size:1.2rem;margin:0}
-p{margin:.25rem 0}
-a{color:#9ecbff}
-select{font:inherit;background:#22222a;color:#fff;border:0;border-radius:2rem;padding:.3rem .8rem}
-#status,footer{color:#aaa;font-size:.85rem}
-#hero{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;background:#1b1b22;border-radius:14px;padding:1rem;margin:1rem 0}
-#hero[hidden]{display:none}
-.cover{position:relative;display:grid;place-items:center;aspect-ratio:460/215;background:#2a2a33;border-radius:8px;overflow:hidden;text-align:center;font-size:.8rem}
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cover img:not([src]){display:none}
-#hero .cover{flex:3 1 18rem}
-#info{flex:2 1 14rem}
-#store-tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.2rem .7rem;border-radius:2rem}
-h2{font-size:1.6rem;line-height:1.2;margin:.6rem 0}
-#get{display:inline-block;margin-top:.8rem;background:#fff;color:#101014;font-weight:700;text-decoration:none;padding:.55rem 1.6rem;border-radius:2rem}
-#list{display:flex;gap:.6rem;overflow-x:auto;padding:5px}
-#list button{flex:0 0 11rem;font:inherit;color:inherit;padding:0;border:0;background:none;cursor:pointer;border-radius:8px}
-#list .cover{opacity:.65}
-#list button:hover .cover,#list [aria-pressed=true] .cover{opacity:1}
-#list [aria-pressed=true]{outline:3px solid #fff}
-#list button:focus-visible{outline:3px solid #9ecbff}
+:root{color-scheme:light;--bg:#f4f0e8;--ink:#0f0f0e;--red:#d63a2f;--line:#d2cec7;--muted:#6b6862;--serif:"DM Serif Display",Georgia,serif;--mono:"DM Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Syne,system-ui,sans-serif;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:100vh}
+section{padding:1.75rem clamp(1.25rem,4vw,3.5rem)}
+#left{border-right:1px solid var(--line)}
+#right{position:relative;overflow:hidden;isolation:isolate}
+#right::before{content:"free";position:absolute;z-index:-1;right:-.05em;top:0;font:clamp(10rem,24vw,22rem)/1 var(--serif);opacity:.045}
+a{color:inherit}
+.mono,#home,h1,#status,.filters button,.meta,footer{font-family:var(--mono);letter-spacing:.1em}
+#home{text-transform:uppercase;text-decoration:none;font-size:.85rem}
+h1{display:flex;align-items:center;gap:.75rem;margin:2.5rem 0 1rem;font-size:.75rem;font-weight:400;text-transform:uppercase;letter-spacing:.2em;color:var(--muted)}
+h1::before{content:"";width:2rem;height:1px;background:var(--red)}
+h2{font:400 clamp(2.4rem,5vw,4.5rem)/1.02 var(--serif);margin:0 0 1.25rem;overflow-wrap:anywhere}
+h2 em{display:block;color:var(--red)}
+img{display:block;width:100%;aspect-ratio:460/215;object-fit:cover}
+img:not([src]){display:none}
+.meta{font-size:.75rem;color:var(--muted);margin:.75rem 0}
+#get{display:inline-block;background:var(--ink);color:var(--bg);text-decoration:none;font:.85rem var(--mono);letter-spacing:.15em;text-transform:uppercase;padding:.8rem 1.7rem;border-radius:2px}
+#get:hover{background:var(--red)}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:3.5rem 0 .75rem}
+.filters button{font-size:.75rem;background:none;color:var(--muted);border:1px solid var(--line);border-radius:2px;padding:.35rem .75rem;cursor:pointer}
+.filters [aria-pressed=true]{color:var(--red);border-color:var(--red);background:#d63a2f14}
+#status{font-size:.7rem;color:var(--muted)}
+#list a{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:1rem;align-items:center;padding:.9rem 0;border-bottom:1px solid var(--line);text-decoration:none}
+#list a>div{grid-column:2}
+#list h3{font:400 1.3rem/1.2 var(--serif);margin:0}
+#list .meta{margin:.25rem 0 0}
+#list a:hover h3,#list a:focus-visible h3{color:var(--red)}
+footer{font-size:.7rem;color:var(--muted);margin-top:2.5rem;letter-spacing:.03em}
+@media(max-width:52rem){body{grid-template-columns:minmax(0,1fr)}#left{border-right:0;border-bottom:1px solid var(--line)}.filters{margin-top:0}}
 </style>
-<header>
+<section id="left">
+<a id="home" href="https://maarrcc.github.io/portafoli/">Marc Alvero</a>
 <h1>Juegos gratis hoy</h1>
-<label>Tienda <select id="store"><option value="">Todas</option><option>Steam</option><option>Epic Games Store</option><option>GOG</option><option>PlayStation</option><option>Xbox</option><option>Switch</option></select></label>
+<main id="lead" aria-live="polite"></main>
+</section>
+<section id="right">
+<div class="filters" role="group" aria-label="Tienda"></div>
 <p id="status" role="status">Cargando…</p>
-</header>
-<main id="hero" hidden>
-<span class="cover"><img id="art" alt="" referrerpolicy="no-referrer"></span>
-<div id="info" aria-live="polite">
-<span id="store-tag"></span>
-<h2 id="title" lang="en"></h2>
-<p id="left"></p>
-<a id="get">Conseguir</a>
-</div>
-</main>
 <div id="list"></div>
+<footer>
 <p>Con suscripción:
 <a href="https://www.playstation.com/es-es/ps-plus/">PS Plus</a> ·
 <a href="https://www.xbox.com/es-ES/xbox-game-pass">Game Pass</a> ·
 <a href="https://www.nintendo.com/es-es/">Nintendo Switch Online</a></p>
-<footer>Datos de <a href="https://www.gamerpower.com">GamerPower.com</a>. Comprueba la oferta y su disponibilidad en la tienda.</footer>
+<p>Datos de <a href="https://www.gamerpower.com">GamerPower.com</a>. Comprueba la oferta y su disponibilidad en la tienda.</p>
+</footer>
+</section>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, props) => Object.assign(document.createElement(tag), props);
-const stores = [
-  ['Steam', 'Steam', '#14243a', '#66c0f4'], ['Epic Games Store', 'Epic Games', '#000'], ['GOG', 'GOG', '#5b2a86'],
-  ['PlayStation', 'PlayStation', '#00439c'], ['Xbox', 'Xbox', '#0e6a0e'], ['Switch', 'Nintendo Switch', '#b8000f']
-];
+const stores = [['Steam', 'Steam'], ['Epic Games Store', 'Epic Games'], ['GOG', 'GOG'], ['PlayStation', 'PlayStation'], ['Xbox', 'Xbox'], ['Switch', 'Switch']];
 const safe = url => { try { const u = new URL(url); return u.protocol === 'https:' && u.hostname === 'www.gamerpower.com'; } catch { return false; } };
 const has = (g, store) => g.platforms.toLowerCase().includes(store.toLowerCase());
 const name = g => g.title.replace(/\s*\((Epic Games|Steam|GOG)\)/i, '').replace(/\s*Giveaway$/i, '');
 // Sin zona horaria en origen: se da un día de margen antes de ocultar
 const end = g => Date.parse(g.end_date.replace(' ', 'T') + 'Z');
-const setImage = (img, url) => safe(url) ? img.src = url : img.removeAttribute('src');
+let store = '';
 
-function timeLeft(g) {
-  if (isNaN(end(g))) return 'Sin fecha de fin';
+function headline(g) {
+  if (isNaN(end(g))) return 'gratis';
   const days = Math.round((Date.parse(g.end_date.slice(0, 10)) - Date.parse(new Date().toLocaleDateString('sv'))) / 864e5);
-  const date = g.end_date.slice(0, 10).split('-').reverse().join('/');
-  if (days < 0) return 'Puede que ya haya acabado (' + date + ')';
-  if (days === 0) return 'Acaba hoy';
-  return (days === 1 ? 'Queda 1 día' : 'Quedan ' + days + ' días') + ' (hasta el ' + date + ')';
+  return days < 0 ? 'quizá ya se fue' : days === 0 ? 'se va hoy' : days === 1 ? 'se va mañana' : 'quedan ' + days + ' días';
 }
 
-function select(g, button) {
-  const [, label, color, text = '#fff'] = stores.find(([key]) => $('store').value ? key === $('store').value : has(g, key)) ?? ['', 'Juego', '#444'];
-  Object.assign($('store-tag'), { textContent: label });
-  Object.assign($('store-tag').style, { background: color, color: text });
-  $('title').textContent = name(g);
-  $('left').textContent = timeLeft(g);
-  $('get').href = g.url;
-  setImage($('art'), g.image);
-  for (const b of $('list').children) b.ariaPressed = b === button;
+function meta(g) {
+  const label = (stores.find(([key]) => store ? key === store : has(g, key)) ?? ['', 'Juego'])[1];
+  const date = isNaN(end(g)) ? 'Sin fecha de fin' : 'Hasta el ' + g.end_date.slice(0, 10).split('-').reverse().join('/');
+  return el('p', { className: 'meta', textContent: label + ' · ' + date });
+}
+
+function cover(g, loading) {
+  const img = el('img', { alt: '', loading, referrerPolicy: 'no-referrer' });
+  if (safe(g.image)) img.src = g.image;
+  return img;
+}
+
+function lead(g) {
+  const title = el('h2', { textContent: name(g) });
+  title.append(el('em', { textContent: headline(g) }));
+  return [title, cover(g, 'eager'), meta(g), el('a', { id: 'get', href: g.url, textContent: 'Conseguir →' })];
+}
+
+function row(g) {
+  const link = el('a', { href: g.url }), text = el('div', {});
+  text.append(el('h3', { textContent: name(g) }), meta(g));
+  link.append(cover(g, 'lazy'), text);
+  return link;
 }
 
 fetch('games.json', { cache: 'no-cache' })
@@ -88,24 +100,18 @@ fetch('games.json', { cache: 'no-cache' })
   .then(({ updated, games }) => {
     const live = games.filter(g => safe(g.url) && !(Date.now() > end(g) + 864e5))
       .sort((a, b) => (end(a) || Infinity) - (end(b) || Infinity) || 0);
+    const buttons = [['', 'Todas'], ...stores].map(([key, label]) => el('button', {
+      type: 'button', textContent: label, value: key, onclick: () => { store = key; render(); }
+    }));
     const render = () => {
-      const shown = live.filter(g => has(g, $('store').value));
-      $('list').replaceChildren(...shown.map(g => {
-        const button = el('button', { type: 'button', ariaLabel: name(g), title: name(g) });
-        const cover = el('span', { className: 'cover', textContent: name(g) });
-        const img = el('img', { alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' });
-        setImage(img, g.image);
-        cover.append(img);
-        button.append(cover);
-        button.onclick = () => select(g, button);
-        return button;
-      }));
-      $('hero').hidden = !shown.length;
-      if (shown.length) select(shown[0], $('list').firstChild);
+      const shown = live.filter(g => has(g, store));
+      for (const b of buttons) b.ariaPressed = b.value === store;
+      $('lead').replaceChildren(...(shown.length ? lead(shown[0]) : [el('h2', { textContent: 'Nada gratis ahora' })]));
+      $('list').replaceChildren(...shown.slice(1).map(row));
       const old = Date.now() - Date.parse(updated) > 864e5;
-      $('status').textContent = (old ? '⚠️ Datos antiguos. ' : '') + 'Actualizado el ' + new Date(updated).toLocaleString('es-ES') + (shown.length ? '' : '. No hay ofertas ahora.');
+      $('status').textContent = (old ? '⚠️ Datos antiguos. ' : '') + 'Actualizado el ' + new Date(updated).toLocaleString('es-ES');
     };
-    $('store').onchange = render;
+    document.querySelector('.filters').append(...buttons);
     render();
   })
   .catch(() => $('status').textContent = 'No se pudieron cargar las ofertas.');
