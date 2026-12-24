@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juegos gratis hoy</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px system-ui;max-width:60rem;margin:auto;padding:1rem}
+ul{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));padding:0;list-style:none}
+li{border:1px solid #8886;border-radius:8px;padding:1rem}
+</style>
+<h1>Juegos gratis hoy</h1>
+<p id="status" role="status">Cargando…</p>
+<label>Tienda <select id="store"><option value="">Todas</option><option>Steam</option><option>Epic Games Store</option><option>GOG</option><option>PlayStation</option><option>Xbox</option><option>Switch</option></select></label>
+<ul id="list"></ul>
+<p>Con suscripción:
+<a href="https://www.playstation.com/es-es/ps-plus/">PS Plus</a> ·
+<a href="https://www.xbox.com/es-ES/xbox-game-pass">Game Pass</a> ·
+<a href="https://www.nintendo.com/es-es/">Nintendo Switch Online</a></p>
+<footer>Datos de <a href="https://www.gamerpower.com">GamerPower.com</a>. Comprueba la oferta y su disponibilidad en la tienda.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+const safe = url => { try { const u = new URL(url); return u.protocol === 'https:' && u.hostname === 'www.gamerpower.com'; } catch { return false; } };
+// Sin zona horaria en origen: se da un día de margen antes de ocultar
+const end = g => Date.parse(g.end_date.replace(' ', 'T') + 'Z');
+
+fetch('games.json', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw Error(r.status); return r.json(); })
+  .then(({ updated, games }) => {
+    const live = games.filter(g => safe(g.url) && !(Date.now() > end(g) + 864e5));
+    const render = () => {
+      const shown = live.filter(g => g.platforms.toLowerCase().includes($('store').value.toLowerCase()));
+      $('list').replaceChildren(...shown.map(g => {
+        const li = el('li', ''), a = el('a', 'Conseguir'), h = el('h2', g.title);
+        h.lang = 'en';
+        a.href = g.url;
+        li.append(h, el('p', g.platforms), el('p', isNaN(end(g)) ? 'Sin fecha de fin' : 'Hasta el ' + g.end_date.slice(0, 10).split('-').reverse().join('/')), a);
+        return li;
+      }));
+      const old = Date.now() - Date.parse(updated) > 864e5;
+      $('status').textContent = (old ? '⚠️ Datos antiguos. ' : '') + 'Actualizado el ' + new Date(updated).toLocaleString('es-ES') + (shown.length ? '' : '. No hay ofertas ahora.');
+    };
+    $('store').onchange = render;
+    render();
+  })
+  .catch(() => $('status').textContent = 'No se pudieron cargar las ofertas.');
+</script>
+</html>
