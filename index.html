@@ -5,33 +5,45 @@
 <title>Juegos gratis hoy</title>
 <style>
 :root{color-scheme:dark}
-body{font:15px/1.4 system-ui,sans-serif;background:#24160d;color:#f6e7d0;max-width:66rem;margin:auto;padding:1rem}
-header{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
-h1{font-size:1.6rem;margin:0}
+body{font:16px/1.45 system-ui,sans-serif;background:#101014;color:#fff;max-width:64rem;margin:auto;padding:1rem}
+header{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between}
+h1{font-size:1.2rem;margin:0}
 p{margin:.25rem 0}
-a{color:#ffd48a}
-select{font:inherit}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));list-style:none;margin:0;padding:0 .5rem;min-height:280px;border:12px solid #b9814a;
-background:repeating-linear-gradient(transparent 0 262px,#d9a066 262px 268px,#8a5a2e 268px 280px),repeating-linear-gradient(90deg,#6b4226 0 46px,#633c22 46px 48px)}
-li{height:280px;display:flex;justify-content:center;align-items:flex-end;padding-bottom:18px;box-sizing:border-box}
-.box{width:140px;height:232px;display:flex;flex-direction:column;background:#1d1d22;color:#fff;text-decoration:none;border-radius:4px;overflow:hidden;box-shadow:6px 0 10px #0008;transition:transform .15s}
-.box:hover,.box:focus-visible{transform:translateY(-8px)}
-.box:focus-visible{outline:3px solid #fff}
-.band{font-weight:800;font-size:.75rem;text-align:center;text-transform:uppercase;letter-spacing:.08em;padding:.35rem 0;background:var(--c);color:var(--t,#fff);border-bottom:2px solid #fff5}
-.art{position:relative;flex:1;overflow:hidden;display:flex;align-items:center}
-.art img{width:100%}
-.art img:not([src]){visibility:hidden}
-.art .blur{position:absolute;inset:0;height:100%;object-fit:cover;filter:blur(8px) brightness(.6);transform:scale(1.2)}
-.art .front{position:relative;aspect-ratio:460/215;object-fit:cover}
-.name{font-weight:700;font-size:.8rem;margin:.35rem .4rem 0;height:2.8em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.date{font-size:.7rem;color:#ccc;margin:.25rem .4rem .4rem}
+a{color:#9ecbff}
+select{font:inherit;background:#22222a;color:#fff;border:0;border-radius:2rem;padding:.3rem .8rem}
+#status,footer{color:#aaa;font-size:.85rem}
+#hero{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;background:#1b1b22;border-radius:14px;padding:1rem;margin:1rem 0}
+#hero[hidden]{display:none}
+.cover{position:relative;display:grid;place-items:center;aspect-ratio:460/215;background:#2a2a33;border-radius:8px;overflow:hidden;text-align:center;font-size:.8rem}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover img:not([src]){display:none}
+#hero .cover{flex:3 1 18rem}
+#info{flex:2 1 14rem}
+#store-tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.2rem .7rem;border-radius:2rem}
+h2{font-size:1.6rem;line-height:1.2;margin:.6rem 0}
+#get{display:inline-block;margin-top:.8rem;background:#fff;color:#101014;font-weight:700;text-decoration:none;padding:.55rem 1.6rem;border-radius:2rem}
+#list{display:flex;gap:.6rem;overflow-x:auto;padding:5px}
+#list button{flex:0 0 11rem;font:inherit;color:inherit;padding:0;border:0;background:none;cursor:pointer;border-radius:8px}
+#list .cover{opacity:.65}
+#list button:hover .cover,#list [aria-pressed=true] .cover{opacity:1}
+#list [aria-pressed=true]{outline:3px solid #fff}
+#list button:focus-visible{outline:3px solid #9ecbff}
 </style>
 <header>
 <h1>Juegos gratis hoy</h1>
 <label>Tienda <select id="store"><option value="">Todas</option><option>Steam</option><option>Epic Games Store</option><option>GOG</option><option>PlayStation</option><option>Xbox</option><option>Switch</option></select></label>
 <p id="status" role="status">Cargando…</p>
 </header>
-<ul id="list"></ul>
+<main id="hero" hidden>
+<span class="cover"><img id="art" alt="" referrerpolicy="no-referrer"></span>
+<div id="info" aria-live="polite">
+<span id="store-tag"></span>
+<h2 id="title" lang="en"></h2>
+<p id="left"></p>
+<a id="get">Conseguir</a>
+</div>
+</main>
+<div id="list"></div>
 <p>Con suscripción:
 <a href="https://www.playstation.com/es-es/ps-plus/">PS Plus</a> ·
 <a href="https://www.xbox.com/es-ES/xbox-game-pass">Game Pass</a> ·
@@ -39,44 +51,57 @@ li{height:280px;display:flex;justify-content:center;align-items:flex-end;padding
 <footer>Datos de <a href="https://www.gamerpower.com">GamerPower.com</a>. Comprueba la oferta y su disponibilidad en la tienda.</footer>
 <script>
 const $ = id => document.getElementById(id);
-const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
 const stores = [
   ['Steam', 'Steam', '#14243a', '#66c0f4'], ['Epic Games Store', 'Epic Games', '#000'], ['GOG', 'GOG', '#5b2a86'],
-  ['PlayStation', 'PlayStation', '#00439c'], ['Xbox', 'Xbox', '#0e6a0e'], ['Switch', 'Switch', '#b8000f']
+  ['PlayStation', 'PlayStation', '#00439c'], ['Xbox', 'Xbox', '#0e6a0e'], ['Switch', 'Nintendo Switch', '#b8000f']
 ];
 const safe = url => { try { const u = new URL(url); return u.protocol === 'https:' && u.hostname === 'www.gamerpower.com'; } catch { return false; } };
+const has = (g, store) => g.platforms.toLowerCase().includes(store.toLowerCase());
+const name = g => g.title.replace(/\s*\((Epic Games|Steam|GOG)\)/i, '').replace(/\s*Giveaway$/i, '');
 // Sin zona horaria en origen: se da un día de margen antes de ocultar
 const end = g => Date.parse(g.end_date.replace(' ', 'T') + 'Z');
+const setImage = (img, url) => safe(url) ? img.src = url : img.removeAttribute('src');
+
+function timeLeft(g) {
+  if (isNaN(end(g))) return 'Sin fecha de fin';
+  const days = Math.round((Date.parse(g.end_date.slice(0, 10)) - Date.parse(new Date().toLocaleDateString('sv'))) / 864e5);
+  const date = g.end_date.slice(0, 10).split('-').reverse().join('/');
+  if (days < 0) return 'Puede que ya haya acabado (' + date + ')';
+  if (days === 0) return 'Acaba hoy';
+  return (days === 1 ? 'Queda 1 día' : 'Quedan ' + days + ' días') + ' (hasta el ' + date + ')';
+}
+
+function select(g, button) {
+  const [, label, color, text = '#fff'] = stores.find(([key]) => $('store').value ? key === $('store').value : has(g, key)) ?? ['', 'Juego', '#444'];
+  Object.assign($('store-tag'), { textContent: label });
+  Object.assign($('store-tag').style, { background: color, color: text });
+  $('title').textContent = name(g);
+  $('left').textContent = timeLeft(g);
+  $('get').href = g.url;
+  setImage($('art'), g.image);
+  for (const b of $('list').children) b.ariaPressed = b === button;
+}
 
 fetch('games.json', { cache: 'no-cache' })
   .then(r => { if (!r.ok) throw Error(r.status); return r.json(); })
   .then(({ updated, games }) => {
-    const live = games.filter(g => safe(g.url) && !(Date.now() > end(g) + 864e5));
+    const live = games.filter(g => safe(g.url) && !(Date.now() > end(g) + 864e5))
+      .sort((a, b) => (end(a) || Infinity) - (end(b) || Infinity) || 0);
     const render = () => {
-      const has = (g, store) => g.platforms.toLowerCase().includes(store.toLowerCase());
       const shown = live.filter(g => has(g, $('store').value));
       $('list').replaceChildren(...shown.map(g => {
-        const [, label, color, text] = stores.find(([key]) => $('store').value ? key === $('store').value : has(g, key)) ?? ['', 'Juego', '#444'];
-        const box = el('a', ''), band = el('span', label), art = el('span', '');
-        const title = g.title.replace(/\s*\((Epic Games|Steam|GOG)\)/i, '').replace(/\s*Giveaway$/i, '');
-        const date = isNaN(end(g)) ? 'Sin fecha de fin' : 'Hasta el ' + g.end_date.slice(0, 10).split('-').reverse().join('/');
-        const covers = ['blur', 'front'].map(name => {
-          const img = Object.assign(el('img', ''), { className: name, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' });
-          if (safe(g.image)) img.src = g.image;
-          return img;
-        });
-        Object.assign(box, { className: 'box', href: g.url, title: g.title });
-        box.style.setProperty('--c', color);
-        if (text) box.style.setProperty('--t', text);
-        band.className = 'band';
-        art.className = 'art';
-        art.append(...covers);
-        const name = Object.assign(el('span', title), { className: 'name', lang: 'en' });
-        box.append(band, art, name, Object.assign(el('span', date), { className: 'date' }));
-        const li = el('li', '');
-        li.append(box);
-        return li;
+        const button = el('button', { type: 'button', ariaLabel: name(g), title: name(g) });
+        const cover = el('span', { className: 'cover', textContent: name(g) });
+        const img = el('img', { alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' });
+        setImage(img, g.image);
+        cover.append(img);
+        button.append(cover);
+        button.onclick = () => select(g, button);
+        return button;
       }));
+      $('hero').hidden = !shown.length;
+      if (shown.length) select(shown[0], $('list').firstChild);
       const old = Date.now() - Date.parse(updated) > 864e5;
       $('status').textContent = (old ? '⚠️ Datos antiguos. ' : '') + 'Actualizado el ' + new Date(updated).toLocaleString('es-ES') + (shown.length ? '' : '. No hay ofertas ahora.');
     };
